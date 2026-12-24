@@ -1,0 +1,196 @@
+{% extends "base.html" %}
+{% block title %}Student Dashboard{% endblock %}
+{% block content %}
+<div class="sd">
+    <header class="sd-header">
+        <div class="sd-header__icon">
+           <i class="bi bi-stars"></i>
+        </div>
+        <div>
+            <h1 class="sd-header__title">Student Dashboard</h1>
+            <p class="sd-header__subtitle">An overview of your academic performance</p>
+        </div>
+    </header>
+    <div class="row g-4 mb-4">
+        <div class="col-lg-5">
+            <section class="sd-card sd-profile h-100">
+                <div class="sd-card__head">
+                    <span class="sd-card__head-icon"><i class="bi bi-person-badge"></i></span>
+                    <h2 class="sd-card__title">Personal Information</h2>
+                </div>
+                <div class="sd-profile__top">
+                    <div class="sd-avatar">
+                        <i class="bi bi-person-fill"></i>
+                    </div>
+                    <div class="sd-profile__who">
+                        <div class="sd-profile__name">{{ current_user.username }}</div>
+                        <span class="sd-role">
+                            <i class="bi bi-mortarboard-fill"></i>
+                            Student
+                        </span>
+                    </div>
+                </div>
+                <ul class="sd-info">
+                    <li class="sd-info__item">
+                        <span class="sd-info__icon"><i class="bi bi-envelope"></i></span>
+                        <div class="sd-info__text">
+                            <span class="sd-info__label">Email</span>
+                            <span class="sd-info__value">{{ current_user.email }}</span>
+                        </div>
+                    </li>
+                    <li class="sd-info__item">
+                        <span class="sd-info__icon"><i class="bi bi-people"></i></span>
+                        <div class="sd-info__text">
+                            <span class="sd-info__label">Group</span>
+                            <span class="sd-info__value">
+                                {% if current_user.group %}
+                                    {{ current_user.group.name }}
+                                {% else %}
+                                    <span class="sd-muted">No group assigned</span>
+                                {% endif %}
+                            </span>
+                        </div>
+                    </li>
+                    <li class="sd-info__item">
+                        <span class="sd-info__icon"><i class="bi bi-bell"></i></span>
+                        <div class="sd-info__text d-flex justify-content-between align-items-center gap-2 flex-wrap">
+                            <div>
+                                <span class="sd-info__label">Email Notifications</span>
+                                <span class="sd-info__value">
+                                    {% if current_user.email_notifications %}
+                                        Enabled
+                                    {% else %}
+                                        Disabled
+                                    {% endif %}
+                                </span>
+                            </div>
+                            <form action="{{ url_for('toggle_notifications') }}" method="POST" class="d-inline">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-sm {% if current_user.email_notifications %}btn-outline-success{% else %}btn-outline-secondary{% endif %}">
+                                    {% if current_user.email_notifications %}
+                                        Turn Off
+                                    {% else %}
+                                        Turn On
+                                    {% endif %}
+                                </button>
+                            </form>
+                        </div>
+                    </li>
+                </ul>
+            </section>
+        </div>
+        <div class="col-lg-7">
+            <div class="row g-4 h-100">
+                <div class="col-sm-6">
+                    <div class="sd-card sd-stat h-100">
+                        <div class="sd-stat__icon"><i class="bi bi-book"></i></div>
+                        <div class="sd-stat__label">Number of Subjects</div>
+                        <div class="sd-stat__value">{{ grades|length }}</div>
+                        <div class="sd-stat__hint">Subjects with grades</div>
+                    </div>
+                </div>
+                <div class="col-sm-6">
+                    <div class="sd-card sd-stat sd-stat--main h-100">
+                        <div class="sd-stat__row">
+                            <div>
+                                <div class="sd-stat__icon"><i class="bi bi-graph-up-arrow"></i></div>
+                                <div class="sd-stat__label">Average Grade</div>
+                            </div>
+                            <div class="sd-ring" style="--p: {{ average if average is not none else 0 }};">
+                                <div class="sd-ring__inner">
+                                    <span class="sd-ring__value">{{ average if average is not none else '—' }}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="sd-stat__hint">Overall performance across all subjects</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <section class="sd-card sd-grades">
+        <div class="sd-card__head sd-card__head--lg">
+            <span class="sd-card__head-icon"><i class="bi bi-journal-text"></i></span>
+            <div>
+                <h2 class="sd-card__title">My Grades</h2>
+                <p class="sd-card__subtitle">Your academic results by subject</p>
+            </div>
+        </div>
+        <div class="table-responsive">
+            <table class="table sd-table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th class="sd-col-index">#</th>
+                        <th>Subject</th>
+                        <th>Teacher</th>
+                        <th class="d-none d-md-table-cell">Semester</th>
+                        <th class="text-end">Grade</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for g in grades %}
+                    <tr>
+                        <td class="sd-col-index">
+                            <span class="sd-index">{{ loop.index }}</span>
+                        </td>
+                        <td>
+                            <div class="sd-subject">
+                                {% if g.subject %}
+                                    {{ g.subject.name }}
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </div>
+                            <div class="sd-sub d-md-none">
+                                {% if g.semester %}
+                                    {{ g.semester.name }}
+                                    {% if g.semester.academic_year %}
+                                        · {{ g.semester.academic_year.name }}
+                                    {% endif %}
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </div>
+                        </td>
+                        <td>
+                            {% for assignment in teacher_assignments %}
+                                {% if assignment.subject_id == g.subject_id and assignment.semester_id == g.semester_id %}
+                                    {{ assignment.teacher.username }}
+                                {% endif %}
+                            {% endfor %}
+                        </td>
+                        <td class="d-none d-md-table-cell">
+                            {% if g.semester %}
+                                <span class="sd-semester">{{ g.semester.name }}</span>
+                                {% if g.semester.academic_year %}
+                                    <span class="sd-year">{{ g.semester.academic_year.name }}</span>
+                                {% endif %}
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+                        <td class="text-end">
+                            <span class="sd-grade {{ 'sd-grade--high' if g.grade >= 70 else 'sd-grade--mid' if g.grade >= 50 else 'sd-grade--low' }}">
+                                {{ '%g'|format(g.grade) }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr class="sd-empty-row">
+                        <td colspan="5" class="p-0">
+                            <div class="sd-empty">
+                                <div class="sd-empty__icon"><i class="bi bi-inbox"></i></div>
+                                <div class="sd-empty__title">No grades have been added yet.</div>
+                                <p class="sd-empty__text">
+                                    Your subject results will appear here once your grades are entered.
+                                </p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+{% endblock %}
