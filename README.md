@@ -1,6 +1,6 @@
 University Portal
 
-![CI/CD Pipeline](https://github.com/withilq/University-Portal/actions/workflows/ci-cd.yml/badge.svg)
+![CI/CD Pipeline](https://github.com/withilq/devops-testing/actions/workflows/ci-cd.yml/badge.svg)
 
 ## About the Project
 **University Portal** is a web application developed to make university work easier. It provides different dashboards for students, teachers, and administrators. Users can log in and use the features available for their roles. The main goal of this project is to bring important university activities together in one place — now complete with monitoring, centralized logging, automatic alerts, and an automated CI/CD pipeline.
